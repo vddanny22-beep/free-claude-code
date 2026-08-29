@@ -1,5 +1,6 @@
 """Public OpenAI Responses protocol boundary."""
 
+from .anthropic_request import build_anthropic_provider_request
 from .chat_request import ResponsesChatRequest, build_responses_chat_request
 from .errors import (
     ResponsesConversionError,
@@ -50,6 +51,7 @@ __all__ = [
     "ResponsesStreamFailure",
     "TextBlockState",
     "ToolBlockState",
+    "build_anthropic_provider_request",
     "build_native_responses_request",
     "build_responses_chat_request",
     "build_responses_provider_request",

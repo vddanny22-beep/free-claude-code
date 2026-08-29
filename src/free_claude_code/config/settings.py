@@ -80,6 +80,14 @@ class Settings(BaseModel):
         extra="ignore",
     )
 
+    # ==================== Anthropic Config ====================
+    # The real Anthropic API key used to route requests to api.anthropic.com as
+    # one upstream provider. Distinct from ``proxy_auth_token``
+    # (``ANTHROPIC_AUTH_TOKEN``), which authenticates inbound calls to this proxy.
+    anthropic_api_key: OptionalNonEmptyString = Field(
+        default=None, validation_alias="ANTHROPIC_API_KEY"
+    )
+
     # ==================== Azure OpenAI ====================
     azure_openai_api_key: OptionalNonEmptyString = Field(
         default=None, validation_alias="AZURE_OPENAI_API_KEY"
@@ -381,6 +389,9 @@ class Settings(BaseModel):
     )
 
     # ==================== Per-Provider Proxy ====================
+    anthropic_proxy: OptionalNonEmptyString = Field(
+        default=None, validation_alias="ANTHROPIC_PROXY"
+    )
     openai_proxy: OptionalNonEmptyString = Field(
         default=None, validation_alias="OPENAI_PROXY"
     )

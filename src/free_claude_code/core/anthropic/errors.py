@@ -30,6 +30,21 @@ _FAILURE_ERROR_TYPES = {
     FailureKind.UNAVAILABLE: "api_error",
 }
 
+# Reverse of the mapping above, for classifying an error Anthropic sends as the
+# real upstream (rather than one FCC is about to send as the wire boundary).
+_ERROR_TYPE_FAILURE_KINDS: dict[str, tuple[FailureKind, bool]] = {
+    "invalid_request_error": (FailureKind.INVALID_REQUEST, False),
+    "authentication_error": (FailureKind.AUTHENTICATION, False),
+    "billing_error": (FailureKind.PERMISSION, False),
+    "permission_error": (FailureKind.PERMISSION, False),
+    "not_found_error": (FailureKind.INVALID_REQUEST, False),
+    "request_too_large": (FailureKind.INVALID_REQUEST, False),
+    "rate_limit_error": (FailureKind.RATE_LIMIT, True),
+    "api_error": (FailureKind.UPSTREAM, True),
+    "timeout_error": (FailureKind.TIMEOUT, True),
+    "overloaded_error": (FailureKind.OVERLOADED, True),
+}
+
 
 def anthropic_error_type_for_failure(
     failure: FailureKind | ExecutionFailure,
@@ -95,3 +110,20 @@ def _anthropic_failure_message(failure: ExecutionFailure) -> str:
 def anthropic_status_for_error_type(error_type: str) -> int:
     """Return the standard HTTP status for an Anthropic error type."""
     return _ANTHROPIC_ERROR_STATUS_CODES.get(error_type, 500)
+
+
+def anthropic_failure_for_error_type(error_type: str, message: str) -> ExecutionFailure:
+    """Classify one real Anthropic ``error.type``/``error.message`` pair.
+
+    Used when Anthropic is the upstream provider, to turn its own reported
+    error type back into FCC's neutral failure semantics.
+    """
+    kind, retryable = _ERROR_TYPE_FAILURE_KINDS.get(
+        error_type, (FailureKind.UPSTREAM, True)
+    )
+    return ExecutionFailure(
+        kind=kind,
+        status_code=anthropic_status_for_error_type(error_type),
+        message=message,
+        retryable=retryable,
+    )
