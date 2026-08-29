@@ -10,6 +10,7 @@ from .conversion import (
 from .errors import (
     anthropic_error_payload,
     anthropic_error_type_for_failure,
+    anthropic_failure_for_error_type,
     anthropic_failure_payload,
     anthropic_status_for_error_type,
 )
@@ -33,6 +34,11 @@ from .models import (
     TokenCountResponse,
     Tool,
     Usage,
+)
+from .native_relay import NativeMessagesRelay
+from .reasoning_encoding import (
+    anthropic_reasoning_fields,
+    apply_thinking_budget_constraints,
 )
 from .request_serialization import dump_messages_request, serialize_tool_result_content
 from .request_snapshot import anthropic_request_snapshot
@@ -69,6 +75,7 @@ __all__ = [
     "Message",
     "MessagesRequest",
     "MessagesResponse",
+    "NativeMessagesRelay",
     "OpenAIConversionError",
     "ReasoningReplayMode",
     "StreamBlockLedger",
@@ -83,9 +90,12 @@ __all__ = [
     "aggregate_anthropic_sse_to_message",
     "anthropic_error_payload",
     "anthropic_error_type_for_failure",
+    "anthropic_failure_for_error_type",
     "anthropic_failure_payload",
+    "anthropic_reasoning_fields",
     "anthropic_request_snapshot",
     "anthropic_status_for_error_type",
+    "apply_thinking_budget_constraints",
     "build_base_request_body",
     "dump_messages_request",
     "extract_text_from_content",

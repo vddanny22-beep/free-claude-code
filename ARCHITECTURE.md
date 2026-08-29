@@ -590,9 +590,10 @@ Claude-only message intercepts. `ResponsesHandler` calls
 `ProviderExecutor.stream_responses`, and the concrete `OpenAIResponsesRequest`
 remains a Responses request across the application boundary. The selected
 provider transport then owns one explicit matrix cell: Messages-to-Chat,
-Messages-to-Responses, Responses-to-Chat, or native Responses-to-Responses.
-There is no compatibility facade and no Responses-to-Messages-to-Responses
-round trip.
+Messages-to-Responses, Responses-to-Chat, native Responses-to-Responses, or,
+for the native Anthropic Messages upstream, native Messages-to-Messages or
+Messages-to-Responses. There is no compatibility facade and no round trip
+through a third protocol.
 
 ## Model Routing
 
@@ -875,6 +876,36 @@ for its always-streaming request and parses the body as SSE. An explicitly
 declared non-SSE media type retains the bounded diagnostic failure path. The
 Admin API exposes only safe connected-account state and never serializes token
 objects.
+
+[providers/anthropic_api/](src/free_claude_code/providers/anthropic_api/) owns
+the real Anthropic Messages API as an upstream provider — the one provider
+whose native wire protocol is Anthropic Messages rather than an
+OpenAI-compatible Chat or Responses transport. For Messages-native clients
+this is a direct relay: `providers/anthropic_api/native.py` builds the
+upstream body from
+[core/anthropic/request_serialization.py](src/free_claude_code/core/anthropic/request_serialization.py)'s
+`dump_messages_request`, and `core/anthropic/native_relay.py`'s
+`NativeMessagesRelay` streams the response back unmodified apart from
+rewriting the public model. For Responses-native clients, the two neutral
+converters that complete the Anthropic-Responses bridge live beside the
+existing Responses-to-Anthropic direction:
+[core/openai_responses/anthropic_request.py](src/free_claude_code/core/openai_responses/anthropic_request.py)
+builds an Anthropic Messages body directly from a Responses request (reasoning
+items are dropped rather than replayed, since a valid `thinking` signature
+cannot be fabricated for content produced elsewhere), and
+`providers/anthropic_api/presentation.py`'s `MessagesResponsesPresenter`
+translates the resulting Anthropic SSE into Responses SSE using the same
+neutral `ResponseEventBuilder`/`ResponsesOutputLedger` primitives other
+Responses-shaped presenters use. Reasoning is encoded through
+[core/anthropic/reasoning_encoding.py](src/free_claude_code/core/anthropic/reasoning_encoding.py):
+an exact client budget is forwarded through the documented `thinking.budget_tokens`
+field, while a named effort alone is sent as `output_config.effort` rather than
+a fabricated numeric budget, per the reasoning-ownership rules above. Admission,
+retry, and recovery reuse the same `ProviderAdmissionController`/
+`RecoveryController` machinery as every other provider; only wire error-type
+strings (`"rate_limit_error"`, ...) stay owned by
+[core/anthropic/errors.py](src/free_claude_code/core/anthropic/errors.py)
+rather than the provider package.
 
 [providers/google_openai/](src/free_claude_code/providers/google_openai/) owns the
 Google-specific protocol behavior shared by AI Studio and Vertex AI: literal

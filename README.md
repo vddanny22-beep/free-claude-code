@@ -236,12 +236,16 @@ from more than one provider before succeeding.
 | [LM Studio](https://lmstudio.ai/) | `LM_STUDIO_BASE_URL` | `lmstudio/<model-id>` |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | `LLAMACPP_BASE_URL` | `llamacpp/<model-id>` |
 | [Ollama](https://ollama.com/) | `OLLAMA_BASE_URL` | `ollama/<model-tag>` |
+| [Anthropic](https://console.anthropic.com/settings/keys) | `ANTHROPIC_API_KEY` | `anthropic/claude-opus-5` |
 
 </details>
 
 <details>
 <summary><strong>Provider-specific setup</strong></summary>
 
+- `ANTHROPIC_API_KEY` routes requests to the real Anthropic API as one
+  upstream provider and is separate from `ANTHROPIC_AUTH_TOKEN`, which
+  authenticates callers of FCC's own proxy.
 - OpenAI uses your ChatGPT subscription rather than an API key. Connect from
   **Providers → Connected accounts** in the Admin UI. Use device code on
   headless systems. Restart an already-running agent after connecting.

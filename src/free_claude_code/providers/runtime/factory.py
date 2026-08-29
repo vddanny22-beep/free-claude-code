@@ -22,6 +22,16 @@ ProviderFactory = Callable[
 ]
 
 
+def _create_anthropic(
+    config: ProviderConfig,
+    _settings: Settings,
+    admission: ProviderAdmissionController,
+) -> BaseProvider:
+    from free_claude_code.providers.anthropic_api import AnthropicProvider
+
+    return AnthropicProvider(config, admission=admission)
+
+
 def _create_nvidia_nim(
     config: ProviderConfig,
     settings: Settings,
@@ -166,6 +176,7 @@ def _create_opencode_go(
 
 
 _SPECIAL_PROVIDER_FACTORIES: dict[str, ProviderFactory] = {
+    "anthropic": _create_anthropic,
     "nvidia_nim": _create_nvidia_nim,
     "open_router": _create_open_router,
     "mistral": _create_mistral,
